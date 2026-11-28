@@ -6506,9 +6506,9 @@ function buildRoundTabs(){
   box.innerHTML = "";
   ROUNDS.forEach(r=>{
     const d = document.createElement("div");
-    d.className = "rtab" + (S.curRound===r.n?" on":"") + (r.n>S.roundUnlock?" lock":"");
+    d.className = "rtab" + (S.curRound===r.n?" on":"");
     const n = roundN(r.n);   // ★ P0 修复：R3/R4 进度不再写死 0
-    d.innerHTML = `${r.emoji}${r.name}${r.n>S.roundUnlock?LOCK_SVG:""}<small>${n}/32</small>`;
+    d.innerHTML = `${r.emoji}${r.name}<small>${n}/32</small>`;
     d.onclick = ()=> switchRound(r.n);
     box.appendChild(d);
   });
@@ -6517,7 +6517,7 @@ function buildRoundTabs(){
 function buildRoundSum(){
   const box = $("roundSum"); if(!box) return;
   box.innerHTML = ROUNDS.map(r=>{
-    const lock = r.n>S.roundUnlock;
+    const lock = false;   // 2026-11-28 去锁：四轮总览全部视为已开
     const n = roundN(r.n);
     // ★ V6.6c：当前轮高亮金边；🎓小老师解锁后可点击直达段位墙（全新旅程/清空记录入口在段位墙与关于页，防孩子误触）
     const tap = (r.n===4 && !lock) ? ` onclick="showGallery()"` : "";
@@ -6526,7 +6526,6 @@ function buildRoundSum(){
   }).join("");
 }
 function switchRound(n){
-  if(n>S.roundUnlock){ toast("先完成前面的轮次才能解锁哦～"); return; }
   if(n===S.curRound) return;
   S.curRound = n; save();
   buildRoundTabs(); buildGrid();
@@ -6542,7 +6541,7 @@ function buildGrid(){
   DATA.pins.forEach(p=>{
     const el = document.createElement("div");
     // ★ V6.6c 品序软锁：第1品恒开，第N品需第N-1品在当前轮完成（答错可重试，永不卡死）；已完成品可随时复习
-    const unlocked = p.pin===1 || !!doneMap[p.pin-1] || !!doneMap[p.pin];
+    const unlocked = true;   // 2026-11-28 去锁：32 品全部可直接进入
     el.className = "pill" + (doneMap[p.pin]?" done":"") + (curPin===p.pin?" cur":"") + (unlocked?"":" locked");
     el.innerHTML = `<div class="n">第${p.pin}品</div><div class="nm">${esc(p.name.replace(/第.+$/,""))}</div>`;
     el.onclick = ()=>{ if(!unlocked){ toast("先把第"+(p.pin-1)+"品读完，这里就开啦～"); return; } openPin(p.pin); };
